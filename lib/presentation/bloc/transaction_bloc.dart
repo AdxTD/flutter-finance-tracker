@@ -47,19 +47,18 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) async {
     // We don't set loading here to keep UI responsive
-    // Optionally could use a specific "adding" status
     
-    final result = await _repository.addTransaction(event.transaction);
+    final result = await _repository.addTransaction(event.params);
 
     result.fold(
       (failure) => emit(state.copyWith(
         status: TransactionStatus.failure,
         errorMessage: failure.message,
       )),
-      (_) {
+      (newTransaction) {
         // Optimistic update: create new list with added transaction
         final updatedTransactions = List<Transaction>.from(state.allTransactions)
-          ..add(event.transaction);
+          ..add(newTransaction);
           
         // Re-sort
         updatedTransactions.sort((a, b) => b.date.compareTo(a.date));

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:finance_tracker/domain/entities/transaction.dart';
+import 'package:finance_tracker/domain/entities/create_transaction_params.dart';
 
 abstract class TransactionEvent extends Equatable {
   const TransactionEvent();
@@ -13,12 +13,12 @@ class LoadTransactions extends TransactionEvent {}
 
 /// Event to add a new transaction
 class AddTransaction extends TransactionEvent {
-  final Transaction transaction;
+  final CreateTransactionParams params;
 
-  const AddTransaction(this.transaction);
+  const AddTransaction(this.params);
 
   @override
-  List<Object?> get props => [transaction];
+  List<Object?> get props => [params];
 }
 
 /// Event to filter transactions by type

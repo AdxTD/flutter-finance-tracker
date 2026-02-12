@@ -91,12 +91,6 @@ void main() {
   });
 
   group('FilterTransactions', () {
-    final tLoadedState = TransactionState(
-      status: TransactionStatus.success,
-      allTransactions: tTransactionsSorted,
-      filteredTransactions: tTransactionsSorted,
-      totalBalance: 800.0,
-    );
 
     blocTest<TransactionBloc, TransactionState>(
       'updates filteredTransactions to INCOME only without calling repository',

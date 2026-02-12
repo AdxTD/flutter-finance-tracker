@@ -13,7 +13,7 @@ class TransactionListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final currencyFormat = NumberFormat.currency(symbol: '\$');
+    final currencyFormat = NumberFormat.currency(symbol: '€');
     final dateFormat = DateFormat.yMMMd();
 
     final isIncome = transaction.isIncome;

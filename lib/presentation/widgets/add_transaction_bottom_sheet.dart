@@ -1,12 +1,11 @@
 import 'package:finance_tracker/core/constants/app_constants.dart';
-import 'package:finance_tracker/domain/entities/transaction.dart';
+import 'package:finance_tracker/domain/entities/create_transaction_params.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_bloc.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
 
 class AddTransactionBottomSheet extends StatefulWidget {
   const AddTransactionBottomSheet({super.key});
@@ -54,8 +53,7 @@ class _AddTransactionBottomSheetState extends State<AddTransactionBottomSheet> {
       final title = _titleController.text;
       final amount = double.parse(_amountController.text);
       
-      final newTransaction = Transaction(
-        id: const Uuid().v4(),
+      final params = CreateTransactionParams(
         title: title,
         amount: amount,
         category: _selectedCategory!,
@@ -64,7 +62,7 @@ class _AddTransactionBottomSheetState extends State<AddTransactionBottomSheet> {
         notes: _notesController.text.isEmpty ? null : _notesController.text,
       );
 
-      context.read<TransactionBloc>().add(AddTransaction(newTransaction));
+      context.read<TransactionBloc>().add(AddTransaction(params));
       Navigator.of(context).pop();
     }
   }
