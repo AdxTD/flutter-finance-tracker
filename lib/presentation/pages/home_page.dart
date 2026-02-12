@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finance_tracker/presentation/widgets/balance_card.dart';
 import 'package:finance_tracker/presentation/widgets/filter_bar.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_state.dart';
-
+import 'package:finance_tracker/presentation/widgets/add_transaction_bottom_sheet.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -21,74 +21,86 @@ class HomePage extends StatelessWidget {
           create: (_) => sl<TransactionBloc>()..add(LoadTransactions()),
         ),
       ],
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Finance Tracker'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.brightness_6),
-              onPressed: () {
-                context.read<ThemeCubit>().toggleTheme();
-              },
-            ),
-          ],
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BlocBuilder<TransactionBloc, TransactionState>(
-                buildWhen: (previous, current) => 
-                    previous.totalBalance != current.totalBalance,
-                builder: (context, state) {
-                  return BalanceCard(balance: state.totalBalance);
-                },
-              ),
-              const SizedBox(height: 16),
-              
-              BlocBuilder<TransactionBloc, TransactionState>(
-                buildWhen: (previous, current) => 
-                    previous.currentFilter != current.currentFilter,
-                builder: (context, state) {
-                  return FilterBar(currentFilter: state.currentFilter);
-                },
-              ),
-              const SizedBox(height: 16),
-              
-              // Transaction List
-              Expanded(
-                child: BlocBuilder<TransactionBloc, TransactionState>(
-                  builder: (context, state) {
-                    if (state.status == TransactionStatus.loading) {
-                      return const Center(child: CircularProgressIndicator());
-                    } else if (state.status == TransactionStatus.failure) {
-                      return Center(child: Text('Error: ${state.errorMessage}'));
-                    } else if (state.filteredTransactions.isEmpty) {
-                      return const Center(
-                        child: Text('No transactions found'),
-                      );
-                    }
-
-                    return ListView.builder(
-                      itemCount: state.filteredTransactions.length,
-                      itemBuilder: (context, index) {
-                        final transaction = state.filteredTransactions[index];
-                        return TransactionListTile(transaction: transaction);
-                      },
-                    );
+      child: Builder(
+        builder: (context) {
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Finance Tracker'),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.brightness_6),
+                  onPressed: () {
+                    context.read<ThemeCubit>().toggleTheme();
                   },
                 ),
+              ],
+            ),
+            body: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BlocBuilder<TransactionBloc, TransactionState>(
+                    buildWhen: (previous, current) => 
+                        previous.totalBalance != current.totalBalance,
+                    builder: (context, state) {
+                      return BalanceCard(balance: state.totalBalance);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  BlocBuilder<TransactionBloc, TransactionState>(
+                    buildWhen: (previous, current) => 
+                        previous.currentFilter != current.currentFilter,
+                    builder: (context, state) {
+                      return FilterBar(currentFilter: state.currentFilter);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Transaction List
+                  Expanded(
+                    child: BlocBuilder<TransactionBloc, TransactionState>(
+                      builder: (context, state) {
+                        if (state.status == TransactionStatus.loading) {
+                          return const Center(child: CircularProgressIndicator());
+                        } else if (state.status == TransactionStatus.failure) {
+                          return Center(child: Text('Error: ${state.errorMessage}'));
+                        } else if (state.filteredTransactions.isEmpty) {
+                          return const Center(
+                            child: Text('No transactions found'),
+                          );
+                        }
+
+                        return ListView.builder(
+                          itemCount: state.filteredTransactions.length,
+                          itemBuilder: (context, index) {
+                            final transaction = state.filteredTransactions[index];
+                            return TransactionListTile(transaction: transaction);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            // TODO: Navigate to Add Transaction Page
-          },
-          child: const Icon(Icons.add),
-        ),
+            ),
+            floatingActionButton: FloatingActionButton(
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => BlocProvider.value(
+                    value: context.read<TransactionBloc>(),
+                    child: const AddTransactionBottomSheet(),
+                  ),
+                );
+              },
+              child: const Icon(Icons.add),
+            ),
+          );
+        }
       ),
     );
   }

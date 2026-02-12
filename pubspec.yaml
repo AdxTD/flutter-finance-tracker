@@ -53,6 +53,9 @@ dependencies:
   
   # Functional Programming
   dartz: ^0.10.1
+  
+  # ID Generation
+  uuid: ^4.3.3
 
 dev_dependencies:
   flutter_test:
