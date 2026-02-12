@@ -2,6 +2,7 @@ import 'package:finance_tracker/core/injection_container.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_bloc.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_event.dart';
 import 'package:finance_tracker/presentation/theme/theme_cubit.dart';
+import 'package:finance_tracker/presentation/widgets/transaction_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finance_tracker/presentation/widgets/balance_card.dart';
@@ -55,10 +56,28 @@ class HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               
-              // Transaction List Placeholder
+              // Transaction List
               Expanded(
-                child: const Center(
-                  child: Text('No transactions yet'),
+                child: BlocBuilder<TransactionBloc, TransactionState>(
+                  builder: (context, state) {
+                    if (state.status == TransactionStatus.loading) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (state.status == TransactionStatus.failure) {
+                      return Center(child: Text('Error: ${state.errorMessage}'));
+                    } else if (state.filteredTransactions.isEmpty) {
+                      return const Center(
+                        child: Text('No transactions found'),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: state.filteredTransactions.length,
+                      itemBuilder: (context, index) {
+                        final transaction = state.filteredTransactions[index];
+                        return TransactionListTile(transaction: transaction);
+                      },
+                    );
+                  },
                 ),
               ),
             ],
@@ -66,7 +85,7 @@ class HomePage extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
-            // TODO: Implement add transaction
+            // TODO: Navigate to Add Transaction Page
           },
           child: const Icon(Icons.add),
         ),
