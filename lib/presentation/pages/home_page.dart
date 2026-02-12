@@ -4,6 +4,10 @@ import 'package:finance_tracker/presentation/bloc/transaction_event.dart';
 import 'package:finance_tracker/presentation/theme/theme_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:finance_tracker/presentation/widgets/balance_card.dart';
+import 'package:finance_tracker/presentation/widgets/filter_bar.dart';
+import 'package:finance_tracker/presentation/bloc/transaction_state.dart';
+
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -33,28 +37,21 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Balance Card Placeholder
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Center(
-                    child: Text(
-                      'Total Balance: \$0.00',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
+              BlocBuilder<TransactionBloc, TransactionState>(
+                buildWhen: (previous, current) => 
+                    previous.totalBalance != current.totalBalance,
+                builder: (context, state) {
+                  return BalanceCard(balance: state.totalBalance);
+                },
               ),
               const SizedBox(height: 16),
               
-              // Filter Chips Placeholder
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: const [
-                  Chip(label: Text('All')),
-                  Chip(label: Text('Income')),
-                  Chip(label: Text('Expense')),
-                ],
+              BlocBuilder<TransactionBloc, TransactionState>(
+                buildWhen: (previous, current) => 
+                    previous.currentFilter != current.currentFilter,
+                builder: (context, state) {
+                  return FilterBar(currentFilter: state.currentFilter);
+                },
               ),
               const SizedBox(height: 16),
               
