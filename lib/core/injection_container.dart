@@ -8,6 +8,7 @@ import 'package:finance_tracker/core/theme/theme_service.dart';
 import 'package:finance_tracker/data/datasources/transaction_local_data_source.dart';
 import 'package:finance_tracker/data/repositories/transaction_repository_impl.dart';
 import 'package:finance_tracker/domain/repositories/transaction_repository.dart';
+import 'package:finance_tracker/presentation/bloc/transaction_bloc.dart';
 import 'package:finance_tracker/presentation/theme/theme_cubit.dart';
 
 /// Service locator instance for dependency injection
@@ -49,5 +50,8 @@ Future<void> init() async {
 
   // Cubits
   sl.registerFactory(() => ThemeCubit(sl()));
+  
+  // Blocs
+  sl.registerFactory(() => TransactionBloc(sl()));
 }
 
