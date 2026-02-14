@@ -9,7 +9,12 @@ import 'package:finance_tracker/presentation/widgets/balance_card.dart';
 import 'package:finance_tracker/presentation/widgets/filter_bar.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_state.dart';
 import 'package:finance_tracker/presentation/widgets/add_transaction_bottom_sheet.dart';
+import 'package:finance_tracker/presentation/widgets/category_spending_chart.dart';
 
+/// The main dashboard of the application.
+/// 
+/// Displays the current balance, category filters, spending insights chart,
+/// and the list of recent transactions.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -18,7 +23,7 @@ class HomePage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider<TransactionBloc>(
-          create: (_) => sl<TransactionBloc>()..add(LoadTransactions()),
+          create: (_) => sl<TransactionBloc>()..add(const LoadTransactions()),
         ),
       ],
       child: Builder(
@@ -27,6 +32,33 @@ class HomePage extends StatelessWidget {
             appBar: AppBar(
               title: const Text('Finance Tracker'),
               actions: [
+                IconButton(
+                  icon: const Icon(Icons.calendar_month),
+                  onPressed: () async {
+                    final bloc = context.read<TransactionBloc>();
+                    final range = await showDateRangePicker(
+                      context: context,
+                      initialDateRange: bloc.state.startDate != null &&
+                              bloc.state.endDate != null
+                          ? DateTimeRange(
+                              start: bloc.state.startDate!,
+                              end: bloc.state.endDate!,
+                            )
+                          : null,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime.now(),
+                    );
+                    
+                    if (range != null && context.mounted) {
+                      bloc.add(
+                        FilterByDateRange(
+                          startDate: range.start,
+                          endDate: range.end,
+                        ),
+                      );
+                    }
+                  },
+                ),
                 IconButton(
                   icon: const Icon(Icons.brightness_6),
                   onPressed: () {
@@ -49,11 +81,30 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   
+                  const FilterBar(),
+                  const SizedBox(height: 16),
+
                   BlocBuilder<TransactionBloc, TransactionState>(
-                    buildWhen: (previous, current) => 
-                        previous.currentFilter != current.currentFilter,
                     builder: (context, state) {
-                      return FilterBar(currentFilter: state.currentFilter);
+                      if (state.status == TransactionStatus.loading) return const SizedBox.shrink();
+                      
+                      final hasExpenses = state.filteredTransactions.any((t) => !t.isIncome);
+                      
+                      return Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ExpansionTile(
+                          title: const Text('Spending Insights'),
+                          leading: const Icon(Icons.pie_chart),
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: hasExpenses 
+                                  ? CategorySpendingChart(transactions: state.filteredTransactions)
+                                  : const Center(child: Text('No expense data for current filters')),
+                            ),
+                          ],
+                        ),
+                      );
                     },
                   ),
                   const SizedBox(height: 16),
@@ -76,7 +127,52 @@ class HomePage extends StatelessWidget {
                           itemCount: state.filteredTransactions.length,
                           itemBuilder: (context, index) {
                             final transaction = state.filteredTransactions[index];
-                            return TransactionListTile(transaction: transaction);
+                            return Dismissible(
+                              key: Key(transaction.id),
+                              direction: DismissDirection.endToStart,
+                              onDismissed: (direction) {
+                                final capturedTransaction = transaction;
+                                context.read<TransactionBloc>().add(DeleteTransaction(transaction.id));
+
+                                ScaffoldMessenger.of(context).clearSnackBars();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: const Text('Transaction deleted'),
+                                    action: SnackBarAction(
+                                      label: 'UNDO',
+                                      onPressed: () {
+                                        context.read<TransactionBloc>().add(AddTransaction(capturedTransaction));
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                              background: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.red,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 20),
+                                child: const Icon(Icons.delete, color: Colors.white),
+                              ),
+                              child: TransactionListTile(
+                                transaction: transaction,
+                                onTap: () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    useSafeArea: true,
+                                    builder: (_) => BlocProvider.value(
+                                      value: context.read<TransactionBloc>(),
+                                      child: AddTransactionBottomSheet(
+                                        initialTransaction: transaction,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
                           },
                         );
                       },
