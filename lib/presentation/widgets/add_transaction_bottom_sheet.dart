@@ -8,6 +8,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+/// A modal bottom sheet form for creating or editing transactions.
+/// 
+/// It captures title, amount, category, date, type (income/expense), and optional notes.
+/// If [initialTransaction] is provided, the form is pre-filled for editing.
 class AddTransactionBottomSheet extends StatefulWidget {
   final Transaction? initialTransaction;
 

@@ -65,7 +65,7 @@ void main() {
             .thenAnswer((_) async => Right(tTransactions));
         return bloc;
       },
-      act: (bloc) => bloc.add(LoadTransactions()),
+      act: (bloc) => bloc.add(const LoadTransactions()),
       verify: (_) {
         verify(() => mockRepository.getTransactions()).called(1);
       },
@@ -87,7 +87,7 @@ void main() {
             .thenAnswer((_) async => const Left(DatabaseFailure('DB Error')));
         return bloc;
       },
-      act: (bloc) => bloc.add(LoadTransactions()),
+      act: (bloc) => bloc.add(const LoadTransactions()),
       expect: () => [
         const TransactionState(status: TransactionStatus.loading),
         const TransactionState(
@@ -111,7 +111,7 @@ void main() {
         return bloc;
       },
       act: (bloc) async {
-        bloc.add(LoadTransactions());
+        bloc.add(const LoadTransactions());
         await Future.delayed(Duration.zero); // Wait for load to finish
         bloc.add(const FilterTransactions(TransactionFilter.income));
       },
@@ -149,7 +149,7 @@ void main() {
         return bloc;
       },
       act: (bloc) async {
-        bloc.add(LoadTransactions());
+        bloc.add(const LoadTransactions());
         await Future.delayed(Duration.zero);
         bloc.add(UpdateTransaction(tUpdatedIncome));
       },
@@ -203,7 +203,7 @@ void main() {
         return bloc;
       },
       act: (bloc) async {
-        bloc.add(LoadTransactions());
+        bloc.add(const LoadTransactions());
         await Future.delayed(Duration.zero);
         bloc.add(DeleteTransaction(tIncome.id));
       },
@@ -236,7 +236,7 @@ void main() {
             .thenAnswer((_) async => const Left(DatabaseFailure('Delete Error')));
         return bloc;
       },
-      act: (bloc) => bloc.add(DeleteTransaction('1')),
+      act: (bloc) => bloc.add(const DeleteTransaction('1')),
       expect: () => [
         const TransactionState(
           status: TransactionStatus.failure,
@@ -268,7 +268,7 @@ void main() {
         return bloc;
       },
       act: (bloc) async {
-        bloc.add(LoadTransactions());
+        bloc.add(const LoadTransactions());
         await Future.delayed(Duration.zero);
         bloc.add(FilterByDateRange(
           startDate: DateTime(2023, 1, 1),
@@ -304,7 +304,7 @@ void main() {
         return bloc;
       },
       act: (bloc) async {
-        bloc.add(LoadTransactions());
+        bloc.add(const LoadTransactions());
         await Future.delayed(Duration.zero);
         bloc.add(const FilterTransactions(TransactionFilter.expense));
         bloc.add(FilterByDateRange(
@@ -360,7 +360,7 @@ void main() {
         return bloc;
       },
       act: (bloc) async {
-        bloc.add(LoadTransactions());
+        bloc.add(const LoadTransactions());
         await Future.delayed(Duration.zero);
         // Apply filter
         bloc.add(FilterByDateRange(

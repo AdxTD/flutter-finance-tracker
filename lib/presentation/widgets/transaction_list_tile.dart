@@ -2,6 +2,10 @@ import 'package:finance_tracker/domain/entities/transaction.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+/// A list item widget that displays details for a single transaction.
+/// 
+/// Shows the title, category, date, and amount with color-coding based on 
+/// whether it's an income or expense.
 class TransactionListTile extends StatelessWidget {
   final Transaction transaction;
   final VoidCallback? onTap;

@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_bloc.dart';
 import 'package:intl/intl.dart';
 
+/// A horizontal bar of filter chips for categorizing transactions by type
+/// (All, Income, Expense) and displaying selected date range filters.
 class FilterBar extends StatelessWidget {
   const FilterBar({super.key});
 

@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:finance_tracker/domain/entities/transaction.dart';
 import 'package:intl/intl.dart';
 
+/// A widget that displays a pie chart visualization of expenses grouped by category.
+/// 
+/// It calculates category totals and percentages from the provided [transactions] list,
+/// filtering for expenses only.
 class CategorySpendingChart extends StatelessWidget {
   final List<Transaction> transactions;
 

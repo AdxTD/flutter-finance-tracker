@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+/// A card widget that displays the user's total balance in a prominent way.
 class BalanceCard extends StatelessWidget {
   final double balance;
 

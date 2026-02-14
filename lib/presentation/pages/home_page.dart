@@ -11,6 +11,10 @@ import 'package:finance_tracker/presentation/bloc/transaction_state.dart';
 import 'package:finance_tracker/presentation/widgets/add_transaction_bottom_sheet.dart';
 import 'package:finance_tracker/presentation/widgets/category_spending_chart.dart';
 
+/// The main dashboard of the application.
+/// 
+/// Displays the current balance, category filters, spending insights chart,
+/// and the list of recent transactions.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -19,7 +23,7 @@ class HomePage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider<TransactionBloc>(
-          create: (_) => sl<TransactionBloc>()..add(LoadTransactions()),
+          create: (_) => sl<TransactionBloc>()..add(const LoadTransactions()),
         ),
       ],
       child: Builder(
@@ -31,25 +35,27 @@ class HomePage extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.calendar_month),
                   onPressed: () async {
+                    final bloc = context.read<TransactionBloc>();
                     final range = await showDateRangePicker(
                       context: context,
-                      initialDateRange: context.read<TransactionBloc>().state.startDate != null &&
-                              context.read<TransactionBloc>().state.endDate != null
+                      initialDateRange: bloc.state.startDate != null &&
+                              bloc.state.endDate != null
                           ? DateTimeRange(
-                              start: context.read<TransactionBloc>().state.startDate!,
-                              end: context.read<TransactionBloc>().state.endDate!,
+                              start: bloc.state.startDate!,
+                              end: bloc.state.endDate!,
                             )
                           : null,
                       firstDate: DateTime(2020),
                       lastDate: DateTime.now(),
                     );
-                    if (range != null) {
-                      context.read<TransactionBloc>().add(
-                            FilterByDateRange(
-                              startDate: range.start,
-                              endDate: range.end,
-                            ),
-                          );
+                    
+                    if (range != null && context.mounted) {
+                      bloc.add(
+                        FilterByDateRange(
+                          startDate: range.start,
+                          endDate: range.end,
+                        ),
+                      );
                     }
                   },
                 ),

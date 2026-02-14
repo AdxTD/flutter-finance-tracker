@@ -10,7 +10,9 @@ abstract class TransactionEvent extends Equatable {
 }
 
 /// Event to trigger loading of transactions
-class LoadTransactions extends TransactionEvent {}
+class LoadTransactions extends TransactionEvent {
+  const LoadTransactions();
+}
 
 /// Event to add a new transaction
 class AddTransaction extends TransactionEvent {
