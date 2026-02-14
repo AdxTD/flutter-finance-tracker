@@ -54,3 +54,14 @@ class DeleteTransaction extends TransactionEvent {
   @override
   List<Object?> get props => [id];
 }
+
+/// Event to filter transactions by date range
+class FilterByDateRange extends TransactionEvent {
+  final DateTime? startDate;
+  final DateTime? endDate;
+
+  const FilterByDateRange({this.startDate, this.endDate});
+
+  @override
+  List<Object?> get props => [startDate, endDate];
+}

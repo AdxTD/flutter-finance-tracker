@@ -13,6 +13,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     on<FilterTransactions>(_onFilterTransactions);
     on<UpdateTransaction>(_onUpdateTransaction);
     on<DeleteTransaction>(_onDeleteTransaction);
+    on<FilterByDateRange>(_onFilterByDateRange);
   }
 
   Future<void> _onLoadTransactions(
@@ -37,7 +38,12 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         emit(state.copyWith(
           status: TransactionStatus.success,
           allTransactions: transactions,
-          filteredTransactions: _applyFilter(transactions, state.currentFilter),
+          filteredTransactions: _applyFilter(
+            transactions,
+            state.currentFilter,
+            state.startDate,
+            state.endDate,
+          ),
           totalBalance: totalBalance,
         ));
       },
@@ -70,7 +76,12 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         emit(state.copyWith(
           status: TransactionStatus.success,
           allTransactions: updatedTransactions,
-          filteredTransactions: _applyFilter(updatedTransactions, state.currentFilter),
+          filteredTransactions: _applyFilter(
+            updatedTransactions,
+            state.currentFilter,
+            state.startDate,
+            state.endDate,
+          ),
           totalBalance: totalBalance,
         ));
       },
@@ -83,7 +94,28 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) {
     emit(state.copyWith(
       currentFilter: event.filter,
-      filteredTransactions: _applyFilter(state.allTransactions, event.filter),
+      filteredTransactions: _applyFilter(
+        state.allTransactions,
+        event.filter,
+        state.startDate,
+        state.endDate,
+      ),
+    ));
+  }
+  
+  void _onFilterByDateRange(
+    FilterByDateRange event,
+    Emitter<TransactionState> emit,
+  ) {
+    emit(state.copyWith(
+      startDate: event.startDate,
+      endDate: event.endDate,
+      filteredTransactions: _applyFilter(
+        state.allTransactions,
+        state.currentFilter,
+        event.startDate,
+        event.endDate,
+      ),
     ));
   }
   
@@ -99,14 +131,37 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     });
   }
   
-  /// Filter transactions based on type
-  List<Transaction> _applyFilter(List<Transaction> transactions, TransactionFilter filter) {
-    if (filter == TransactionFilter.all) {
-      return transactions;
+  /// Filter transactions based on type and date range
+  List<Transaction> _applyFilter(
+    List<Transaction> transactions,
+    TransactionFilter filter,
+    DateTime? startDate,
+    DateTime? endDate,
+  ) {
+    List<Transaction> filtered = transactions;
+
+    // Filter by type
+    if (filter != TransactionFilter.all) {
+      final isIncomeFilter = filter == TransactionFilter.income;
+      filtered = filtered.where((t) => t.isIncome == isIncomeFilter).toList();
+    }
+
+    // Filter by date range
+    if (startDate != null) {
+      filtered = filtered.where((t) => 
+        t.date.isAfter(startDate) || t.date.isAtSameMomentAs(startDate)
+      ).toList();
     }
     
-    final isIncomeFilter = filter == TransactionFilter.income;
-    return transactions.where((t) => t.isIncome == isIncomeFilter).toList();
+    if (endDate != null) {
+      // Set endDate to end of day to include transactions on that day
+      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+      filtered = filtered.where((t) => 
+        t.date.isBefore(endOfDay) || t.date.isAtSameMomentAs(endOfDay)
+      ).toList();
+    }
+
+    return filtered;
   }
 
   Future<void> _onUpdateTransaction(
@@ -133,7 +188,12 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         emit(state.copyWith(
           status: TransactionStatus.success,
           allTransactions: updatedTransactions,
-          filteredTransactions: _applyFilter(updatedTransactions, state.currentFilter),
+          filteredTransactions: _applyFilter(
+            updatedTransactions,
+            state.currentFilter,
+            state.startDate,
+            state.endDate,
+          ),
           totalBalance: totalBalance,
         ));
       },
@@ -161,7 +221,12 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         emit(state.copyWith(
           status: TransactionStatus.success,
           allTransactions: updatedTransactions,
-          filteredTransactions: _applyFilter(updatedTransactions, state.currentFilter),
+          filteredTransactions: _applyFilter(
+            updatedTransactions,
+            state.currentFilter,
+            state.startDate,
+            state.endDate,
+          ),
           totalBalance: totalBalance,
         ));
       },
