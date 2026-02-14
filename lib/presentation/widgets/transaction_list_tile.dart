@@ -4,10 +4,12 @@ import 'package:intl/intl.dart';
 
 class TransactionListTile extends StatelessWidget {
   final Transaction transaction;
+  final VoidCallback? onTap;
 
   const TransactionListTile({
     super.key,
     required this.transaction,
+    this.onTap,
   });
 
   @override
@@ -25,6 +27,7 @@ class TransactionListTile extends StatelessWidget {
       elevation: 0, // Flat look for list items
       color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
       child: ListTile(
+        onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: isIncome 
               ? Colors.green.withOpacity(0.1) 

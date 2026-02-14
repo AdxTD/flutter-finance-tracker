@@ -105,7 +105,22 @@ class HomePage extends StatelessWidget {
                                 padding: const EdgeInsets.only(right: 20),
                                 child: const Icon(Icons.delete, color: Colors.white),
                               ),
-                              child: TransactionListTile(transaction: transaction),
+                              child: TransactionListTile(
+                                transaction: transaction,
+                                onTap: () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    useSafeArea: true,
+                                    builder: (_) => BlocProvider.value(
+                                      value: context.read<TransactionBloc>(),
+                                      child: AddTransactionBottomSheet(
+                                        initialTransaction: transaction,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             );
                           },
                         );

@@ -1,5 +1,6 @@
 import 'package:finance_tracker/core/constants/app_constants.dart';
 import 'package:finance_tracker/domain/entities/create_transaction_params.dart';
+import 'package:finance_tracker/domain/entities/transaction.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_bloc.dart';
 import 'package:finance_tracker/presentation/bloc/transaction_event.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class AddTransactionBottomSheet extends StatefulWidget {
-  const AddTransactionBottomSheet({super.key});
+  final Transaction? initialTransaction;
+
+  const AddTransactionBottomSheet({
+    super.key,
+    this.initialTransaction,
+  });
 
   @override
   State<AddTransactionBottomSheet> createState() => _AddTransactionBottomSheetState();
@@ -24,6 +30,20 @@ class _AddTransactionBottomSheetState extends State<AddTransactionBottomSheet> {
   DateTime _selectedDate = DateTime.now();
   String? _selectedCategory;
   bool _isIncome = false; // Default to Expense
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialTransaction != null) {
+      final t = widget.initialTransaction!;
+      _titleController.text = t.title;
+      _amountController.text = t.amount.toString();
+      _notesController.text = t.notes ?? '';
+      _selectedDate = t.date;
+      _selectedCategory = t.category;
+      _isIncome = t.isIncome;
+    }
+  }
 
   @override
   void dispose() {
@@ -53,16 +73,30 @@ class _AddTransactionBottomSheetState extends State<AddTransactionBottomSheet> {
       final title = _titleController.text;
       final amount = double.parse(_amountController.text);
       
-      final params = CreateTransactionParams(
-        title: title,
-        amount: amount,
-        category: _selectedCategory!,
-        date: _selectedDate,
-        isIncome: _isIncome,
-        notes: _notesController.text.isEmpty ? null : _notesController.text,
-      );
-
-      context.read<TransactionBloc>().add(AddTransaction(params));
+      if (widget.initialTransaction != null) {
+        // Update existing transaction
+        final updatedTransaction = widget.initialTransaction!.copyWith(
+          title: title,
+          amount: amount,
+          category: _selectedCategory!,
+          date: _selectedDate,
+          isIncome: _isIncome,
+          notes: _notesController.text.isEmpty ? null : _notesController.text,
+        );
+        context.read<TransactionBloc>().add(UpdateTransaction(updatedTransaction));
+      } else {
+        // Add new transaction
+        final params = CreateTransactionParams(
+          title: title,
+          amount: amount,
+          category: _selectedCategory!,
+          date: _selectedDate,
+          isIncome: _isIncome,
+          notes: _notesController.text.isEmpty ? null : _notesController.text,
+        );
+        context.read<TransactionBloc>().add(AddTransaction(params));
+      }
+      
       Navigator.of(context).pop();
     }
   }
@@ -87,7 +121,7 @@ class _AddTransactionBottomSheetState extends State<AddTransactionBottomSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Add Transaction',
+                widget.initialTransaction != null ? 'Edit Transaction' : 'Add Transaction',
                 style: theme.textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
