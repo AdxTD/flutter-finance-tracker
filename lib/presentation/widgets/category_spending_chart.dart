@@ -58,7 +58,7 @@ class CategorySpendingChart extends StatelessWidget {
           child: PieChart(
             PieChartData(
               sectionsSpace: 2,
-              centerSpaceRadius: 40,
+              centerSpaceRadius: 30,
               sections: sortedCategories.asMap().entries.map((entry) {
                 final index = entry.key;
                 final category = entry.value.key;
@@ -68,8 +68,8 @@ class CategorySpendingChart extends StatelessWidget {
                 return PieChartSectionData(
                   color: sectionColors[index % sectionColors.length],
                   value: amount,
-                  title: '${percentage.toStringAsFixed(1)}%',
-                  radius: 100,
+                  title: '${percentage.toStringAsFixed(0)}%',
+                  radius: 80,
                   titleStyle: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -77,7 +77,7 @@ class CategorySpendingChart extends StatelessWidget {
                   ),
                   badgeWidget: _Badge(
                     category,
-                    size: 40,
+                    size: 32,
                     borderColor: sectionColors[index % sectionColors.length],
                   ),
                   badgePositionPercentageOffset: .98,
@@ -138,6 +138,8 @@ class _Badge extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 500),
       curve: Curves.easeIn,
+      width: size,
+      height: size,
       padding: EdgeInsets.all(size * .15),
       decoration: BoxDecoration(
         color: Colors.white,
