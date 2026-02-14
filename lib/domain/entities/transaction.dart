@@ -1,36 +1,18 @@
-import 'package:equatable/equatable.dart';
+import 'package:finance_tracker/domain/entities/create_transaction_params.dart';
 
 /// Transaction entity representing a financial transaction
-class Transaction extends Equatable {
+class Transaction extends CreateTransactionParams {
   /// Unique identifier for the transaction
   final String id;
 
-  /// Title/description of the transaction
-  final String title;
-
-  /// Transaction amount (positive for income, stored as absolute value)
-  final double amount;
-
-  /// Category of the transaction (e.g., Food, Transport, Salary)
-  final String category;
-
-  /// Date when the transaction occurred
-  final DateTime date;
-
-  /// Whether this is an income (true) or expense (false)
-  final bool isIncome;
-
-  /// Optional notes for additional details
-  final String? notes;
-
   const Transaction({
     required this.id,
-    required this.title,
-    required this.amount,
-    required this.category,
-    required this.date,
-    required this.isIncome,
-    this.notes,
+    required super.title,
+    required super.amount,
+    required super.category,
+    required super.date,
+    required super.isIncome,
+    super.notes,
   });
 
   Transaction copyWith({

@@ -80,7 +80,21 @@ class HomePage extends StatelessWidget {
                               key: Key(transaction.id),
                               direction: DismissDirection.endToStart,
                               onDismissed: (direction) {
+                                final capturedTransaction = transaction;
                                 context.read<TransactionBloc>().add(DeleteTransaction(transaction.id));
+
+                                ScaffoldMessenger.of(context).clearSnackBars();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: const Text('Transaction deleted'),
+                                    action: SnackBarAction(
+                                      label: 'UNDO',
+                                      onPressed: () {
+                                        context.read<TransactionBloc>().add(AddTransaction(capturedTransaction));
+                                      },
+                                    ),
+                                  ),
+                                );
                               },
                               background: Container(
                                 decoration: BoxDecoration(
