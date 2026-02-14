@@ -11,6 +11,8 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     on<LoadTransactions>(_onLoadTransactions);
     on<AddTransaction>(_onAddTransaction);
     on<FilterTransactions>(_onFilterTransactions);
+    on<UpdateTransaction>(_onUpdateTransaction);
+    on<DeleteTransaction>(_onDeleteTransaction);
   }
 
   Future<void> _onLoadTransactions(
@@ -105,5 +107,64 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     
     final isIncomeFilter = filter == TransactionFilter.income;
     return transactions.where((t) => t.isIncome == isIncomeFilter).toList();
+  }
+
+  Future<void> _onUpdateTransaction(
+    UpdateTransaction event,
+    Emitter<TransactionState> emit,
+  ) async {
+    final result = await _repository.updateTransaction(event.transaction);
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: TransactionStatus.failure,
+        errorMessage: failure.message,
+      )),
+      (_) {
+        final updatedTransactions = state.allTransactions.map((t) {
+          return t.id == event.transaction.id ? event.transaction : t;
+        }).toList();
+
+        // Re-sort in case date changed
+        updatedTransactions.sort((a, b) => b.date.compareTo(a.date));
+        
+        final totalBalance = _calculateBalance(updatedTransactions);
+        
+        emit(state.copyWith(
+          status: TransactionStatus.success,
+          allTransactions: updatedTransactions,
+          filteredTransactions: _applyFilter(updatedTransactions, state.currentFilter),
+          totalBalance: totalBalance,
+        ));
+      },
+    );
+  }
+
+  Future<void> _onDeleteTransaction(
+    DeleteTransaction event,
+    Emitter<TransactionState> emit,
+  ) async {
+    final result = await _repository.deleteTransaction(event.id);
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        status: TransactionStatus.failure,
+        errorMessage: failure.message,
+      )),
+      (_) {
+        final updatedTransactions = state.allTransactions
+            .where((t) => t.id != event.id)
+            .toList();
+            
+        final totalBalance = _calculateBalance(updatedTransactions);
+        
+        emit(state.copyWith(
+          status: TransactionStatus.success,
+          allTransactions: updatedTransactions,
+          filteredTransactions: _applyFilter(updatedTransactions, state.currentFilter),
+          totalBalance: totalBalance,
+        ));
+      },
+    );
   }
 }
