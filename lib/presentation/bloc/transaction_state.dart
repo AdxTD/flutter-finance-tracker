@@ -31,8 +31,8 @@ class TransactionState extends Equatable {
     List<Transaction>? filteredTransactions,
     double? totalBalance,
     TransactionFilter? currentFilter,
-    DateTime? startDate,
-    DateTime? endDate,
+    DateTime? Function()? startDate,
+    DateTime? Function()? endDate,
     String? errorMessage,
   }) {
     return TransactionState(
@@ -41,8 +41,8 @@ class TransactionState extends Equatable {
       filteredTransactions: filteredTransactions ?? this.filteredTransactions,
       totalBalance: totalBalance ?? this.totalBalance,
       currentFilter: currentFilter ?? this.currentFilter,
-      startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
+      startDate: startDate != null ? startDate() : this.startDate,
+      endDate: endDate != null ? endDate() : this.endDate,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }

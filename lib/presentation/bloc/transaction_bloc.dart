@@ -108,8 +108,8 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) {
     emit(state.copyWith(
-      startDate: event.startDate,
-      endDate: event.endDate,
+      startDate: () => event.startDate,
+      endDate: () => event.endDate,
       filteredTransactions: _applyFilter(
         state.allTransactions,
         state.currentFilter,

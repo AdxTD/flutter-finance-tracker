@@ -341,5 +341,68 @@ void main() {
         ),
       ],
     );
+
+    blocTest<TransactionBloc, TransactionState>(
+      'clears date range filter correctly',
+      build: () {
+        // Pre-loaded state
+        final tJan1Local = tIncome;
+        final tFeb1Local = Transaction(
+          id: '3',
+          title: 'Rent',
+          amount: 500,
+          category: 'Rent',
+          date: DateTime(2023, 2, 1),
+          isIncome: false,
+        );
+        when(() => mockRepository.getTransactions())
+            .thenAnswer((_) async => Right([tJan1Local, tFeb1Local]));
+        return bloc;
+      },
+      act: (bloc) async {
+        bloc.add(LoadTransactions());
+        await Future.delayed(Duration.zero);
+        // Apply filter
+        bloc.add(FilterByDateRange(
+          startDate: DateTime(2023, 1, 1),
+          endDate: DateTime(2023, 1, 31),
+        ));
+        await Future.delayed(Duration.zero);
+        // Clear filter
+        bloc.add(const FilterByDateRange(startDate: null, endDate: null));
+      },
+      skip: 3, // Skip Loading, Initial Success, and Applied Filter state
+      expect: () => [
+        // Clear Filter State
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: [
+            Transaction(
+              id: '3',
+              title: 'Rent',
+              amount: 500,
+              category: 'Rent',
+              date: DateTime(2023, 2, 1),
+              isIncome: false,
+            ),
+            tIncome,
+          ],
+          filteredTransactions: [
+            Transaction(
+              id: '3',
+              title: 'Rent',
+              amount: 500,
+              category: 'Rent',
+              date: DateTime(2023, 2, 1),
+              isIncome: false,
+            ),
+            tIncome,
+          ],
+          totalBalance: 500.0, // 1000 - 500
+          startDate: null,
+          endDate: null,
+        ),
+      ],
+    );
   });
 }
