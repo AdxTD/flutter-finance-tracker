@@ -245,4 +245,101 @@ void main() {
       ],
     );
   });
+
+  group('FilterByDateRange', () {
+    final tJan1 = tIncome; // Jan 1st
+    final tJan2 = tExpense; // Jan 2nd
+    final tFeb1 = Transaction(
+      id: '3',
+      title: 'Rent',
+      amount: 500,
+      category: 'Rent',
+      date: DateTime(2023, 2, 1),
+      isIncome: false,
+    );
+
+    final allT = [tFeb1, tJan2, tJan1]; // Sorted
+
+    blocTest<TransactionBloc, TransactionState>(
+      'filters transactions correctly within date range',
+      build: () {
+        when(() => mockRepository.getTransactions())
+            .thenAnswer((_) async => Right([tJan1, tJan2, tFeb1]));
+        return bloc;
+      },
+      act: (bloc) async {
+        bloc.add(LoadTransactions());
+        await Future.delayed(Duration.zero);
+        bloc.add(FilterByDateRange(
+          startDate: DateTime(2023, 1, 1),
+          endDate: DateTime(2023, 1, 31),
+        ));
+      },
+      skip: 1, // Skip Loading
+      expect: () => [
+        // Load Success
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: allT,
+          filteredTransactions: allT,
+          totalBalance: 300.0, // 1000 - 200 - 500 = 300
+        ),
+        // Date Filtered (only Jan transactions)
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: allT,
+          filteredTransactions: [tJan2, tJan1],
+          totalBalance: 300.0,
+          startDate: DateTime(2023, 1, 1),
+          endDate: DateTime(2023, 1, 31),
+        ),
+      ],
+    );
+
+    blocTest<TransactionBloc, TransactionState>(
+      'combines type filter and date range filter',
+      build: () {
+        when(() => mockRepository.getTransactions())
+            .thenAnswer((_) async => Right([tJan1, tJan2, tFeb1]));
+        return bloc;
+      },
+      act: (bloc) async {
+        bloc.add(LoadTransactions());
+        await Future.delayed(Duration.zero);
+        bloc.add(const FilterTransactions(TransactionFilter.expense));
+        bloc.add(FilterByDateRange(
+          startDate: DateTime(2023, 1, 1),
+          endDate: DateTime(2023, 1, 31),
+        ));
+      },
+      skip: 1, // Skip Loading
+      expect: () => [
+        // Load Success
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: allT,
+          filteredTransactions: allT,
+          totalBalance: 300.0,
+        ),
+        // Type Filtered (Expenses only: tFeb1, tJan2)
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: allT,
+          filteredTransactions: [tFeb1, tJan2],
+          totalBalance: 300.0,
+          currentFilter: TransactionFilter.expense,
+        ),
+        // Date Filtered (only Jan Expenses: tJan2)
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: allT,
+          filteredTransactions: [tJan2],
+          totalBalance: 300.0,
+          currentFilter: TransactionFilter.expense,
+          startDate: DateTime(2023, 1, 1),
+          endDate: DateTime(2023, 1, 31),
+        ),
+      ],
+    );
+  });
 }
