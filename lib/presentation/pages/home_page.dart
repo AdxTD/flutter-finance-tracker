@@ -28,6 +28,31 @@ class HomePage extends StatelessWidget {
               title: const Text('Finance Tracker'),
               actions: [
                 IconButton(
+                  icon: const Icon(Icons.calendar_month),
+                  onPressed: () async {
+                    final range = await showDateRangePicker(
+                      context: context,
+                      initialDateRange: context.read<TransactionBloc>().state.startDate != null &&
+                              context.read<TransactionBloc>().state.endDate != null
+                          ? DateTimeRange(
+                              start: context.read<TransactionBloc>().state.startDate!,
+                              end: context.read<TransactionBloc>().state.endDate!,
+                            )
+                          : null,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime.now(),
+                    );
+                    if (range != null) {
+                      context.read<TransactionBloc>().add(
+                            FilterByDateRange(
+                              startDate: range.start,
+                              endDate: range.end,
+                            ),
+                          );
+                    }
+                  },
+                ),
+                IconButton(
                   icon: const Icon(Icons.brightness_6),
                   onPressed: () {
                     context.read<ThemeCubit>().toggleTheme();
@@ -49,13 +74,7 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   
-                  BlocBuilder<TransactionBloc, TransactionState>(
-                    buildWhen: (previous, current) => 
-                        previous.currentFilter != current.currentFilter,
-                    builder: (context, state) {
-                      return FilterBar(currentFilter: state.currentFilter);
-                    },
-                  ),
+                  const FilterBar(),
                   const SizedBox(height: 16),
                   
                   // Transaction List
