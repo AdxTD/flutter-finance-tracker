@@ -16,6 +16,14 @@ void main() {
   late MockTransactionRepository mockRepository;
 
   setUp(() {
+    registerFallbackValue(Transaction(
+      id: '0',
+      title: 'dummy',
+      amount: 0,
+      category: 'dummy',
+      date: DateTime.now(),
+      isIncome: false,
+    ));
     mockRepository = MockTransactionRepository();
     bloc = TransactionBloc(mockRepository);
   });
@@ -123,6 +131,116 @@ void main() {
           filteredTransactions: [tIncome],
           totalBalance: 800.0,
           currentFilter: TransactionFilter.income,
+        ),
+      ],
+    );
+  });
+
+  group('UpdateTransaction', () {
+    final tUpdatedIncome = tIncome.copyWith(amount: 1500.0);
+
+    blocTest<TransactionBloc, TransactionState>(
+      'updates transaction, recalculates balance, and resorts list',
+      build: () {
+        when(() => mockRepository.updateTransaction(any()))
+            .thenAnswer((_) async => const Right(null));
+        when(() => mockRepository.getTransactions())
+            .thenAnswer((_) async => Right(tTransactions));
+        return bloc;
+      },
+      act: (bloc) async {
+        bloc.add(LoadTransactions());
+        await Future.delayed(Duration.zero);
+        bloc.add(UpdateTransaction(tUpdatedIncome));
+      },
+      skip: 1, // Skip Loading state
+      expect: () => [
+        // Load Success State
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: tTransactionsSorted,
+          filteredTransactions: tTransactionsSorted, 
+          totalBalance: 800.0,
+        ),
+        // Update Success State
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: [tExpense, tUpdatedIncome], // Sorted: 2nd Jan (Expense), 1st Jan (Income)
+          filteredTransactions: [tExpense, tUpdatedIncome],
+          totalBalance: 1300.0, // 1500 - 200 = 1300
+        ),
+      ], 
+      verify: (_) {
+        verify(() => mockRepository.updateTransaction(tUpdatedIncome)).called(1);
+      }
+    );
+
+    blocTest<TransactionBloc, TransactionState>(
+      'emits failure when update fails',
+      build: () {
+        when(() => mockRepository.updateTransaction(any()))
+            .thenAnswer((_) async => const Left(DatabaseFailure('Update Error')));
+        return bloc;
+      },
+      act: (bloc) => bloc.add(UpdateTransaction(tUpdatedIncome)),
+      expect: () => [
+        const TransactionState(
+          status: TransactionStatus.failure,
+          errorMessage: 'Update Error',
+        ),
+      ],
+    );
+  });
+
+  group('DeleteTransaction', () {
+    blocTest<TransactionBloc, TransactionState>(
+      'removes transaction and updates balance',
+      build: () {
+        when(() => mockRepository.deleteTransaction(any()))
+            .thenAnswer((_) async => const Right(null));
+        when(() => mockRepository.getTransactions())
+            .thenAnswer((_) async => Right(tTransactions));
+        return bloc;
+      },
+      act: (bloc) async {
+        bloc.add(LoadTransactions());
+        await Future.delayed(Duration.zero);
+        bloc.add(DeleteTransaction(tIncome.id));
+      },
+      skip: 1, // Skip Loading
+      expect: () => [
+        // Load Success
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: tTransactionsSorted, // [tExpense, tIncome]
+          filteredTransactions: tTransactionsSorted,
+          totalBalance: 800.0,
+        ),
+        // Delete Success
+        TransactionState(
+          status: TransactionStatus.success,
+          allTransactions: [tExpense],
+          filteredTransactions: [tExpense],
+          totalBalance: -200.0,
+        ),
+      ],
+      verify: (_) {
+         verify(() => mockRepository.deleteTransaction(tIncome.id)).called(1);
+      }
+    );
+
+    blocTest<TransactionBloc, TransactionState>(
+      'emits failure when delete fails',
+      build: () {
+        when(() => mockRepository.deleteTransaction(any()))
+            .thenAnswer((_) async => const Left(DatabaseFailure('Delete Error')));
+        return bloc;
+      },
+      act: (bloc) => bloc.add(DeleteTransaction('1')),
+      expect: () => [
+        const TransactionState(
+          status: TransactionStatus.failure,
+          errorMessage: 'Delete Error',
         ),
       ],
     );
