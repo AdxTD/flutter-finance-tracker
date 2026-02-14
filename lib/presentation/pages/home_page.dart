@@ -76,7 +76,23 @@ class HomePage extends StatelessWidget {
                           itemCount: state.filteredTransactions.length,
                           itemBuilder: (context, index) {
                             final transaction = state.filteredTransactions[index];
-                            return TransactionListTile(transaction: transaction);
+                            return Dismissible(
+                              key: Key(transaction.id),
+                              direction: DismissDirection.endToStart,
+                              onDismissed: (direction) {
+                                context.read<TransactionBloc>().add(DeleteTransaction(transaction.id));
+                              },
+                              background: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.red,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 20),
+                                child: const Icon(Icons.delete, color: Colors.white),
+                              ),
+                              child: TransactionListTile(transaction: transaction),
+                            );
                           },
                         );
                       },
